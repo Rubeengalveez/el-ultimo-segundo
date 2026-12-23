@@ -114,11 +114,13 @@ h1 img{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 10px rgba(3
 /* Cuando el corto esté en YouTube, pon aquí lo que va detrás de youtu.be/ : el vídeo y el enlace pasan a ser los de YouTube. */
 const YOUTUBE = '';
 </script>
-<script src="escena.js?7"></script>
+<script src="escena.js?8"></script>
 <script>
 (()=>{const $=q=>document.getElementById(q),B=document.body,W=window.W3||{},v=$('corto'),est={};let ab=null,dt;
 const di=t=>{const d=$('dicho');d.textContent=t;d.classList.add('si');clearTimeout(dt);dt=setTimeout(()=>d.classList.remove('si'),2200)};
 const mide=()=>{const h=innerHeight||1,p=document.querySelector('.pie').getBoundingClientRect(),a=innerWidth>=h;W.hueco=a?{a:.06,b:Math.min(.24,(h-p.top-70)/h)}:{a:Math.min(.18,(innerWidth*.17+30)/h),b:Math.min(.42,(h-p.top-62)/h)}};mide();addEventListener('resize',()=>{mide();setTimeout(mide,300)});
+/* responde al levantar el dedo, sin esperar al clic del navegador, que a veces no llega justo después de girar */
+const pulsa=(b,f)=>{let d=null,u=-1e9;b.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY]});b.addEventListener('pointercancel',()=>{d=null});b.addEventListener('pointerup',e=>{const q=d;d=null;if(q&&Math.hypot(e.clientX-q[0],e.clientY-q[1])<22){u=performance.now();f()}});b.addEventListener('click',()=>{if(performance.now()-u>700)f()})};
 W.avance=a=>$('nivel').style.setProperty('--a',(a*.92).toFixed(3));
 const entra=()=>{B.classList.remove('carga');setTimeout(()=>{if(!est.giro)$('guia').classList.add('si')},3600)};
 W.giro=()=>{est.giro=1;$('guia').classList.remove('si')};
@@ -129,10 +131,10 @@ W.prog=k=>{const b=$('b_impr');b.classList.add('va');b.style.setProperty('--k',k
 B.classList.add('nog');W.portero=()=>B.classList.remove('nog');const ME=$('meta'),MB=[...ME.querySelectorAll('button')];
 W.elige=v=>{ME.classList.toggle('si',v);ME.inert=!v;if(v){MB.forEach(b=>b.classList.remove('ya'));$('guia').classList.remove('si')}else if(W.prueba.st.pt.f==='')$('tanteo').classList.remove('si');if(v&&est.tir)$('tanteo').classList.add('si')};
 W.dianas=t=>{const d=Math.min(64,(t.x[3]-t.x[0])*.15,(t.y1-t.y0)*.52);ME.style.setProperty('--d',d.toFixed(1)+'px');MB.forEach((b,i)=>{const m=i===0?-14:0,n=i===2?14:0;b.style.width=(t.x[i+1]-t.x[i]-m+n).toFixed(1)+'px';b.style.height=(t.y1-t.y0+26).toFixed(1)+'px';b.style.transform=`translate(${(t.x[i]+m).toFixed(1)}px,${(t.y0-13).toFixed(1)}px)`});$('t_meta').style.transform=`translateY(${(t.y0-52).toFixed(1)}px)`};
-MB.forEach(b=>b.onclick=()=>{b.classList.add('ya');W.chuta&&W.chuta(+b.dataset.z)});
+MB.forEach(b=>pulsa(b,()=>{b.classList.add('ya');W.chuta&&W.chuta(+b.dataset.z)}));
 W.marca=(g,a,b)=>{est.tir=1;$('n_gol').textContent=a;$('n_par').textContent=b;$('tanteo').classList.add('si');const c=$('canta');c.textContent=g?'¡GOL!':'¡PARADA!';c.classList.toggle('par',!g);c.classList.remove('ya');void c.offsetWidth;c.classList.add('ya')};
-$('b_por').onclick=()=>W.mira&&W.mira();$('b_impr').onclick=()=>W.imprime&&W.imprime();
-$('b_vivo').onclick=()=>W.modo&&W.modo('vivo');$('b_fig').onclick=()=>W.modo&&W.modo('figura');$('b_tiro').onclick=()=>W.tira&&W.tira();
+pulsa($('b_por'),()=>W.mira&&W.mira());pulsa($('b_impr'),()=>W.imprime&&W.imprime());
+pulsa($('b_vivo'),()=>W.modo&&W.modo('vivo'));pulsa($('b_fig'),()=>W.modo&&W.modo('figura'));pulsa($('b_tiro'),()=>W.tira&&W.tira());
 $('b_son').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);W.sonido&&W.sonido(on)};
 /* corto */
 const YT=YOUTUBE?'https://youtu.be/'+encodeURIComponent(YOUTUBE):'',EN=$('enlace');if(YT){EN.href=YT;$('t_enl').textContent='Ver en YouTube'}
