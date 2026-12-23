@@ -37,7 +37,7 @@ const DQ=`vec3 gira(vec4 q,vec3 v){return v+2.*cross(q.yzw,cross(q.yzw,v)+q.x*v)
 const VS_FIG=`layout(location=0)in vec3 p;layout(location=1)in vec4 q;layout(location=2)in vec3 n;uniform mat4 VP;uniform vec3 gr,c;uniform float e,brote;out vec3 vP,vN,vR;out float vO,vH;flat out int vK;
 void main(){vec3 w=p*e+c;vK=int(q.x+.5);vR=w;vO=q.y/255.;if(vK==0){float b=brote,r=length(w.xy);w.xy*=mix(.45,1.,clamp(b,0.,1.2));w.z*=b*(1.+.35*(b-1.)*r);}vH=w.z;vP=w+gr;vN=n;gl_Position=VP*vec4(vP,1.);}`;
 const FS_FIG=LUZ+GIR+`in vec3 vP,vN,vR;in float vO,vH;flat in int vK;uniform float corte,brilla,vivoC,recorta;uniform vec3 pal[16];uniform sampler2D tC;out vec4 o;
-void main(){if(recorta>.5&&vP.z<${(ZW-.02).toFixed(2)})discard;bool ag=vK==0;float hecho=step(vH,corte);if(hecho<.5&&!(ag&&vivoC>.5))discard;vec3 N=normalize(vN),V=normalize(ojo-vP);
+void main(){if(recorta>.5&&vP.z<${(ZW-.02).toFixed(2)})discard;bool ag=vK==0;float hecho=step(vH,corte);if(hecho<.5&&!(ag&&vivoC>.5))discard;if(ag&&brilla>0.&&corte<50.&&vR.z>.36){/* al imprimir, dentro del cuerpo no hay agua */vec2 q=vR.xy-vec2(-.033,-.10);q=vec2(q.x*.978+q.y*.208,q.y*.978-q.x*.208)/vec2(.47,.365);if(dot(q,q)<.93)discard;}vec3 N=normalize(vN),V=normalize(ojo-vP);
  if(hecho>.5&&corte<50.&&!gl_FrontFacing){o=relleno(vK>=13?vec3(.80,.52,.38):pal[min(vK,11)],vP,vN,vH,corte,brilla);return;}
  vec3 C;if(vK>=13){vec3 w=vR-vec3(-.135,.09,1.36);vec2 u=vec2(atan(w.x,-w.y)/6.2831853+.5,acos(clamp(w.z/length(w),-1.,1.))/3.1415927),a=dFdx(u),b=dFdy(u);a.x=fract(a.x+.5)-.5;b.x=fract(b.x+.5)-.5;float es=mix(7.,1.,smoothstep(.12,.45,abs(dot(normalize(cross(dFdx(vR),dFdy(vR))),normalize(w)))));C=textureGrad(tC,u,a*es,b*es).rgb;}else C=pal[min(vK,11)];
  if(vK==1){float m=min(length(vR-vec3(-.209,-.421,.633)),length(vR-vec3(.327,-.278,.685))),k=fwidth(m);C=mix(vec3(.913,.351,.392),C,smoothstep(.030-k,.030+k,m));}
@@ -142,7 +142,7 @@ const PAL=['#93c6d0','#f3cdb2','#f59aa8','#f4cc45','#7d6256','#1d201d','#eff0f1'
 /* ---------------------------------------------------------------- carga */
 const total={n:0,t:2.79e6},baja=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u);if(!r.body)return r.arrayBuffer();const L=[],d=r.body.getReader();for(;;){const{done,value}=await d.read();if(done)break;L.push(value);total.n+=value.length;W3.avance&&W3.avance(Math.min(total.n/total.t,.99))}const o=new Uint8Array(L.reduce((a,b)=>a+b.length,0));let k=0;for(const x of L){o.set(x,k);k+=x.length}return o.buffer};
 const img=async u=>{const B=new Blob([await baja(u)],{type:'image/webp'});if(window.createImageBitmap){try{return await createImageBitmap(B,{colorSpaceConversion:'none'})}catch(e){}try{return await createImageBitmap(B)}catch(e){}}return new Promise((s,n)=>{const i=new Image(),l=URL.createObjectURL(B);i.onload=()=>s(i);i.onerror=n;i.src=l})};
-let D,F={},T={},A={};const VER='?8';
+let D,F={},T={},A={};const VER='?9';
 const desata=b=>{const dv=new DataView(b),nj=dv.getUint32(0,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,nj))),o=4+nj;return{J,tr(n,C){const[a,l]=J.b[n];return new C(b.slice(o+a,o+a+l))}}};
 async function carga(){const v=VER;const[b0,b1,cz,e0,e1]=await Promise.all([baja('figura2.bin'+v),baja('vivo.bin'+v),img('cabeza2.webp'+v),img('estadio0.webp'+v),img('estadio1.webp'+v)]);
  let dv=new DataView(b0);const nv=dv.getUint32(0,true),ni=dv.getUint32(4,true),big=dv.getUint32(8,true);F={nv,ni,tI:big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,bI:big?4:2,c:[16,20,24].map(o=>dv.getFloat32(o,true)),e:dv.getFloat32(28,true),v:new Uint8Array(b0,32,nv*12),i:b0.slice(32+nv*12)};
